@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Planer Kariery Zdalnej</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo" aria-hidden="true">◎</span>
+      <div>
+        <h1>Planer Kariery Zdalnej</h1>
+        <p class="sub">Wywiad, konsultacja zawodowa, plan rozwoju i oferty pracy zdalnej z całego świata</p>
+      </div>
+    </div>
+    <span id="ai-badge" class="badge">sprawdzam…</span>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button data-tab="start" class="active">Start</button>
+    <button data-tab="interview">1. Wywiad</button>
+    <button data-tab="consult">2. Konsultacja</button>
+    <button data-tab="plan">3. Plan kariery</button>
+    <button data-tab="jobs">4. Oferty pracy</button>
+    <button data-tab="saved">Moje aplikacje <span id="saved-count" class="count"></span></button>
+  </nav>
+
+  <main>
+    <!-- START -->
+    <section id="tab-start" class="tab active">
+      <div class="hero card">
+        <h2>Jak to działa?</h2>
+        <ol class="steps">
+          <li><b>Wywiad wstępny</b>: odpowiadasz na pytania o doświadczenie, umiejętności, zainteresowania (test RIASEC), wartości i cele.</li>
+          <li><b>Konsultacja zawodowa</b>: doradca analizuje Twój profil, wskazuje kierunki i odpowiada na pytania.</li>
+          <li><b>Plan kariery</b>: dostajesz plan na 3 miesiące, pół roku, rok i dalej, z zadaniami do odhaczania.</li>
+          <li><b>Oferty pracy</b>: aplikacja przeszukuje serwisy z pracą zdalną (Remotive, RemoteOK, Arbeitnow, Jobicy, Himalayas) i układa oferty według dopasowania do Ciebie.</li>
+        </ol>
+        <p class="muted">Twoje dane są zapisywane tylko w tej przeglądarce. Do doradcy AI wysyłany jest wyłącznie profil i treść rozmowy.</p>
+        <div class="row">
+          <button class="primary" data-goto="interview">Rozpocznij wywiad</button>
+          <button id="btn-export">Eksportuj dane (JSON)</button>
+          <label class="file-btn">Importuj dane<input type="file" id="file-import" accept="application/json" hidden></label>
+          <button id="btn-reset" class="danger">Wyczyść wszystko</button>
+        </div>
+      </div>
+      <div id="profile-summary" class="card"></div>
+    </section>
+
+    <!-- WYWIAD -->
+    <section id="tab-interview" class="tab">
+      <div class="card">
+        <div class="progress"><div id="progress-bar"></div></div>
+        <div id="interview-step"></div>
+        <div class="row between">
+          <button id="btn-prev">← Wstecz</button>
+          <span id="step-label" class="muted"></span>
+          <button id="btn-next" class="primary">Dalej →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- KONSULTACJA -->
+    <section id="tab-consult" class="tab">
+      <div class="card chat-card">
+        <div class="row between">
+          <h2>Konsultacja zawodowa</h2>
+          <button id="btn-chat-reset">Nowa konsultacja</button>
+        </div>
+        <div id="chat" class="chat"></div>
+        <form id="chat-form" class="chat-form">
+          <textarea id="chat-input" rows="2" placeholder="Zadaj pytanie doradcy, np. „Czy przebranżowienie na analityka danych ma u mnie sens?”"></textarea>
+          <button class="primary" type="submit">Wyślij</button>
+        </form>
+        <div id="chat-suggestions" class="chips"></div>
+      </div>
+    </section>
+
+    <!-- PLAN -->
+    <section id="tab-plan" class="tab">
+      <div class="card">
+        <div class="row between">
+          <h2>Plan kariery</h2>
+          <div class="row">
+            <span id="plan-progress" class="muted"></span>
+            <button id="btn-plan" class="primary">Wygeneruj plan</button>
+            <button id="btn-plan-print">Drukuj / PDF</button>
+          </div>
+        </div>
+        <p class="muted small">Plan uwzględnia wywiad, luki kompetencyjne z wyszukanych ofert oraz ustalenia z konsultacji.</p>
+        <div id="plan" class="md"></div>
+      </div>
+    </section>
+
+    <!-- OFERTY -->
+    <section id="tab-jobs" class="tab">
+      <div class="card">
+        <form id="jobs-form" class="filters">
+          <input id="jobs-query" type="search" placeholder="Dodatkowa fraza (opcjonalnie), np. „python”, „marketing”">
+          <label>Min. dopasowanie <input id="jobs-min" type="range" min="0" max="90" step="5" value="30"> <b id="jobs-min-val">30</b>%</label>
+          <select id="jobs-source"><option value="">Wszystkie źródła</option></select>
+          <select id="jobs-sort">
+            <option value="score">Sortuj: dopasowanie</option>
+            <option value="date">Sortuj: najnowsze</option>
+            <option value="salary">Sortuj: wynagrodzenie</option>
+          </select>
+          <label class="check"><input id="jobs-eligible" type="checkbox" checked> tylko dostępne dla mojej lokalizacji</label>
+          <button class="primary" type="submit">Szukaj ofert</button>
+        </form>
+        <div id="jobs-status" class="muted small"></div>
+      </div>
+      <div id="gaps" class="card hidden"></div>
+      <div id="jobs-list"></div>
+    </section>
+
+    <!-- ZAPISANE -->
+    <section id="tab-saved" class="tab">
+      <div class="card">
+        <h2>Moje aplikacje</h2>
+        <p class="muted small">Śledź status ofert, które zapisałeś(-aś).</p>
+        <div id="saved-list"></div>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="modal">
+    <div class="modal-head">
+      <h3 id="modal-title"></h3>
+      <button id="modal-close" aria-label="Zamknij">✕</button>
+    </div>
+    <div id="modal-body" class="md"></div>
+  </dialog>
+
+  <script src="app.js" type="module"></script>
+</body>
+</html>
