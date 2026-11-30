@@ -1,0 +1,4 @@
+# Aby włączyć doradcę AI:
+# 1. Zmień nazwę tego pliku na: klucz.txt
+# 2. Wklej poniżej swój klucz API z https://console.anthropic.com/ (zamiast przykładu)
+ANTHROPIC_API_KEY=sk-ant-wklej-tutaj-swoj-klucz

@@ -1,4 +1,6 @@
+import './lib/env.js';
 import express from 'express';
+import { exec } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { fetchAllJobs, SOURCES } from './lib/jobs.js';
@@ -97,7 +99,27 @@ app.post('/api/profile-text', (req, res) => {
   res.type('text/plain').send(profileToText(req.body.profile || {}, req.body.gaps || []));
 });
 
-app.listen(PORT, HOST, () => {
-  console.log(`Planer kariery działa: http://${HOST === '0.0.0.0' ? 'localhost' : HOST}:${PORT}`);
-  console.log(aiEnabled() ? 'Doradca AI: włączony' : 'Doradca AI: wyłączony (ustaw ANTHROPIC_API_KEY, aby go włączyć)');
+const URL_APP = `http://${HOST === '0.0.0.0' ? 'localhost' : HOST}:${PORT}`;
+
+function openBrowser() {
+  if (!process.env.OPEN_BROWSER) return;
+  const cmd = process.platform === 'win32' ? `start "" "${URL_APP}"`
+    : process.platform === 'darwin' ? `open "${URL_APP}"` : `xdg-open "${URL_APP}"`;
+  exec(cmd, () => {});
+}
+
+const server = app.listen(PORT, HOST, () => {
+  console.log(`Planer kariery działa: ${URL_APP}`);
+  console.log(aiEnabled() ? 'Doradca AI: włączony' : 'Doradca AI: tryb podstawowy (aby włączyć AI, wpisz klucz API do pliku klucz.txt)');
+  console.log('Aby zamknąć aplikację, zamknij to okno (lub naciśnij Ctrl+C).');
+  openBrowser();
+});
+server.on('error', (err) => {
+  if (err.code === 'EADDRINUSE') {
+    console.log(`Port ${PORT} jest zajęty, prawdopodobnie aplikacja już działa. Otwieram ${URL_APP}`);
+    openBrowser();
+    setTimeout(() => process.exit(0), 1500);
+  } else {
+    throw err;
+  }
 });

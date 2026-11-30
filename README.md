@@ -19,39 +19,40 @@ Dane profilu są przechowywane wyłącznie w Twojej przeglądarce (localStorage)
 | Tryb | Jak włączyć | Co dostajesz |
 |---|---|---|
 | **Podstawowy** | domyślnie | analiza regułami: profil RIASEC, sugerowane kierunki, mocne strony, luki, plan z szablonu |
-| **Doradca AI (Claude)** | ustaw zmienną `ANTHROPIC_API_KEY` | rozmowna konsultacja, plan w pełni dopasowany do Ciebie, analiza ofert i listy motywacyjne |
+| **Doradca AI (Claude)** | wpisz klucz API do pliku `klucz.txt` (patrz niżej) | rozmowna konsultacja, plan w pełni dopasowany do Ciebie, analiza ofert i listy motywacyjne |
 
 Klucz API uzyskasz na https://console.anthropic.com/ (korzystanie z API jest płatne według zużycia). Domyślny model to `claude-opus-5-5`; możesz go zmienić zmienną `CLAUDE_MODEL`.
 
-## Uruchomienie
+## Uruchomienie (najprościej)
 
-Wymagany Node.js 18 lub nowszy.
+1. Zainstaluj **Node.js** w wersji LTS ze strony https://nodejs.org (jednorazowo, zwykły instalator).
+2. Pobierz aplikację: na GitHubie przycisk **Code → Download ZIP**, a potem rozpakuj archiwum.
+3. Kliknij dwukrotnie plik startowy w folderze aplikacji:
+   - **Windows:** `Uruchom-Windows.bat`
+   - **macOS:** `Uruchom-Mac.command` (jeśli system zablokuje plik: kliknij prawym przyciskiem → Otwórz → Otwórz)
+   - **Linux:** `Uruchom-Linux.sh`
+
+Za pierwszym razem plik zainstaluje potrzebne pakiety (to potrwa chwilę). Potem aplikacja sama otworzy się w przeglądarce pod adresem http://127.0.0.1:3000. Okno konsoli musi pozostać otwarte, dopóki korzystasz z aplikacji. Zamknięcie okna wyłącza aplikację. Twoje dane zostają w przeglądarce.
+
+### Włączenie doradcy AI
+
+1. Zmień nazwę pliku `klucz.przyklad.txt` na `klucz.txt`.
+2. Otwórz go w Notatniku i wklej swój klucz API w miejsce przykładu.
+3. Uruchom aplikację ponownie.
+
+Plik `klucz.txt` jest pomijany przez Git, więc klucz nie trafi do repozytorium.
+
+### Uruchomienie z terminala
 
 ```bash
 npm install
 ```
 
-Tryb podstawowy:
-
 ```bash
 npm start
 ```
 
-Z doradcą AI (Linux / macOS):
-
-```bash
-ANTHROPIC_API_KEY=twoj-klucz npm start
-```
-
-Z doradcą AI (Windows PowerShell):
-
-```powershell
-$env:ANTHROPIC_API_KEY="twoj-klucz"; npm start
-```
-
-Następnie otwórz http://localhost:3000.
-
-Zmienne opcjonalne: `PORT` (domyślnie 3000), `HOST` (domyślnie 127.0.0.1), `CLAUDE_MODEL`.
+Zmienne opcjonalne: `ANTHROPIC_API_KEY`, `PORT` (domyślnie 3000), `HOST` (domyślnie 127.0.0.1), `CLAUDE_MODEL`, `OPEN_BROWSER=1` (otwiera przeglądarkę). Ustawienia można też zapisać w pliku `.env`.
 
 ## Testy
 
