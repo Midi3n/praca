@@ -1,0 +1,433 @@
+<title>Planer Kariery Zdalnej</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday tool for one person, calm and practical
+   IDEA a Swiss timetable for a career: clear numbered stations, strong rules, red signal for "next step"
+   PICTURE the interest hexagon (RIASEC) drawn large on Start; elsewhere the working tool itself
+   COLOUR white ground, black ink, signal red #e4002b, one grey; night #0e0e0e
+   TYPE Archivo wide 800 for titles + Archivo text
+   LAYOUT laptop: title row, sticky tabs, two columns on Start; phone: single column, tabs scroll sideways */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e0e0e);--ink:light-dark(#111111,#f1f1f1);--mute:light-dark(#5c5c5c,#a8a8a8);--line:light-dark(#d9d9d9,#333333);--soft:light-dark(#f3f3f3,#1b1b1b);--red:light-dark(#e4002b,#ff4a62);--redsoft:light-dark(#fde6ea,#3a1219);--ok:light-dark(#0b7a43,#5ad49a);--oksoft:light-dark(#e3f4ea,#12301f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip;margin:0}
+.wrap{max-width:1040px;margin:0 auto;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+header{border-bottom:4px solid var(--ink);padding-block:22px 14px}
+h1{font-size:clamp(30px,5vw,46px);font-weight:850;font-stretch:112%;line-height:1.05;letter-spacing:-.02em;margin:0}
+h2{font-size:24px;font-weight:800;font-stretch:108%;letter-spacing:-.01em;line-height:1.15;margin:0 0 10px}
+h3{font-size:18px;font-weight:750;margin:18px 0 6px}
+p{margin:6px 0}
+.lede{color:var(--mute);margin-top:6px;max-width:60ch}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+body::before{content:"";position:fixed;inset:0 0 auto 0;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:6}
+nav .wrap{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+nav button{flex:none;border:0;background:none;font:600 15px Archivo,sans-serif;color:var(--mute);padding:14px 12px 11px;border-bottom:3px solid transparent;white-space:nowrap;cursor:pointer}
+nav button b{display:inline-block;min-width:1.4em;color:var(--red);font-weight:850}
+nav button.on{color:var(--ink);border-bottom-color:var(--red)}
+main{padding-block:24px 64px}
+section[hidden]{display:none}
+.btn{font:600 15px Archivo,sans-serif;padding:11px 16px;border-radius:4px;border:1.5px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer;min-height:44px}
+.btn:hover{background:var(--soft)}
+.btn.red{background:var(--red);border-color:var(--red);color:#fff}
+.btn.red:hover{filter:brightness(.93)}
+.btn.ghost{border-color:var(--line)}
+.btn:disabled{opacity:.5;cursor:wait}
+.btn:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,nav button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.between{justify-content:space-between}
+.mute{color:var(--mute)}.small{font-size:14px}
+.panel{border-top:2px solid var(--ink);padding-top:14px;margin-top:22px}
+input,textarea,select{font:16px Archivo,sans-serif;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:4px;padding:10px 12px;width:100%}
+textarea{resize:vertical}
+.field{display:block;margin-bottom:18px}
+.field>span{display:block;font-weight:700;margin-bottom:4px}
+.field small{display:block;color:var(--mute);margin-bottom:6px}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 16px}
+.start{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:32px;align-items:start}
+@media(max-width:760px){.start,.grid2{grid-template-columns:minmax(0,1fr)}}
+.stations{list-style:none;padding:0;margin:14px 0 0;border-top:1px solid var(--line)}
+.stations li{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.stations .n{font-size:30px;font-weight:850;font-stretch:115%;line-height:1}
+.stations .st{font-size:13px;font-weight:700;white-space:nowrap;padding:3px 8px;border-radius:3px;background:var(--soft)}
+.stations .st.done{background:var(--oksoft);color:var(--ok)}
+.stations .st.next{background:var(--red);color:#fff}
+.fig{position:relative;aspect-ratio:1/1;max-width:460px;width:100%;margin:0 auto}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.fig svg text{paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:6px 14px;margin-top:10px;font-size:14px}
+.progress{height:4px;background:var(--line);margin-bottom:20px}.progress i{display:block;height:100%;background:var(--red);transition:width .3s}
+.tags{display:flex;flex-wrap:wrap;gap:6px;padding:7px;border:1.5px solid var(--line);border-radius:4px;cursor:text}
+.tags input{border:0;padding:5px;flex:1;min-width:150px;width:auto}
+.tags input:focus{outline:none}
+.chip{display:inline-flex;align-items:center;gap:4px;background:var(--soft);border-radius:3px;padding:3px 9px;font-size:14px}
+.chip button{border:0;background:none;color:var(--mute);cursor:pointer;padding:0 2px;font-size:14px}
+.chip.ok{background:var(--oksoft);color:var(--ok)}.chip.miss{background:var(--redsoft);color:var(--red)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opts label{display:inline-flex;gap:6px;align-items:center;border:1.5px solid var(--line);border-radius:4px;padding:8px 12px;cursor:pointer}
+.opts label:has(input:checked){border-color:var(--ink);background:var(--soft);font-weight:650}
+.opts input{width:auto}
+.lk{padding:12px 0;border-bottom:1px solid var(--line)}
+.lk p{margin:0 0 8px;font-weight:600}
+.scale{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.scale label{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;color:var(--mute);text-align:center;cursor:pointer;padding:6px 2px;border-radius:4px;border:1.5px solid var(--line)}
+.scale label:has(input:checked){border-color:var(--red);color:var(--ink);font-weight:700}
+.scale input{width:auto}
+.langrow{display:grid;grid-template-columns:minmax(0,1fr) 110px 44px;gap:8px;margin-bottom:8px}
+.chat{display:flex;flex-direction:column;gap:12px;margin:14px 0}
+.msg{padding:12px 16px;border-radius:6px;max-width:94%}
+.msg.user{align-self:flex-end;background:var(--ink);color:var(--bg);white-space:pre-wrap}
+.msg.ai{align-self:flex-start;background:var(--soft)}
+.msg.err{background:var(--redsoft);color:var(--red)}
+.compose{position:sticky;bottom:0;background:var(--bg);padding-block:10px calc(10px + env(safe-area-inset-bottom,0px));display:flex;gap:8px;border-top:1px solid var(--line)}
+.compose textarea{flex:1}
+.md h1{font-size:26px}.md h2{font-size:20px;margin-top:18px}.md h3{font-size:17px}
+.md ul,.md ol{padding-left:1.3em;margin:6px 0}
+.md li{margin:3px 0}
+.md li.task{list-style:none;margin-left:-1.3em}
+.md li.task label{display:flex;gap:10px;align-items:flex-start;cursor:pointer;padding:4px 0}
+.md li.task input{width:20px;height:20px;margin-top:2px;flex:none;accent-color:var(--red)}
+.md li.task.done span{text-decoration:line-through;color:var(--mute)}
+.md blockquote{margin:8px 0;padding:6px 12px;border-left:3px solid var(--red);background:var(--soft)}
+.md code{background:var(--soft);padding:1px 5px;border-radius:3px}
+.md table{border-collapse:collapse}.md td,.md th{border:1px solid var(--line);padding:4px 8px}
+.typing::after{content:"▍";animation:bl 1s steps(1) infinite}
+@keyframes bl{50%{opacity:0}}
+@media(prefers-reduced-motion:reduce){.typing::after{animation:none}.progress i{transition:none}}
+.job{display:grid;grid-template-columns:64px minmax(0,1fr);gap:14px;padding:16px 0;border-bottom:1px solid var(--line)}
+.score{font-size:26px;font-weight:850;font-stretch:115%;line-height:1;white-space:nowrap}
+.score.hi{color:var(--red)}
+.job h3{margin:0 0 4px;font-size:17px}
+.meta{display:flex;flex-wrap:wrap;gap:2px 14px;color:var(--mute);font-size:14px}
+.why{list-style:none;padding:0;margin:8px 0 0;font-size:14px}
+.why li::before{content:"✓ ";color:var(--ok);font-weight:800}
+.why li.w::before{content:"! ";color:var(--red)}
+.links{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:8px;margin-top:10px}
+.links a{display:block;border:1.5px solid var(--line);border-radius:4px;padding:10px 12px;color:var(--ink);text-decoration:none;font-weight:650}
+.links a:hover{border-color:var(--red)}
+.links a small{display:block;color:var(--mute);font-weight:400}
+.notice{background:var(--soft);border-left:4px solid var(--red);padding:10px 14px;margin:10px 0}
+.saved{display:grid;grid-template-columns:minmax(0,1fr) 190px;gap:8px 12px;padding:14px 0;border-bottom:1px solid var(--line)}
+.saved textarea{grid-column:1/-1}
+@media(max-width:600px){.saved{grid-template-columns:minmax(0,1fr)}}
+.sync{font-size:13px;color:var(--mute)}
+a{color:var(--red)}
+</style>
+
+<header><div class="wrap row between" style="align-items:flex-end">
+  <div><h1>Planer Kariery Zdalnej</h1><p class="lede">Wywiad, konsultacja z doradcą, plan rozwoju i szukanie pracy zdalnej na całym świecie.</p></div>
+  <span class="sync" id="sync">Wczytywanie…</span>
+</div></header>
+<nav><div class="wrap" id="tabs">
+  <button data-t="start" class="on">Start</button>
+  <button data-t="wywiad"><b>1</b>Wywiad</button>
+  <button data-t="doradca"><b>2</b>Doradca</button>
+  <button data-t="plan"><b>3</b>Plan</button>
+  <button data-t="oferty"><b>4</b>Oferty</button>
+  <button data-t="aplikacje">Moje aplikacje <span id="savedN"></span></button>
+</div></nav>
+
+<main class="wrap">
+<section id="s-start">
+  <div class="start">
+    <div>
+      <h2 id="hello">Twoja droga do pracy zdalnej</h2>
+      <p class="mute">Przejdź przez stacje po kolei. Postępy zapisują się na Twoim koncie Claude, więc możesz kontynuować na telefonie i komputerze.</p>
+      <ol class="stations" id="stations"></ol>
+    </div>
+    <div>
+      <div class="fig" id="hexFig"></div>
+      <div class="legend" id="hexLegend"></div>
+    </div>
+  </div>
+  <div class="panel" style="margin-top:36px">
+        <h3 style="margin-top:0">Twoje dane</h3>
+        <p class="small mute">Wywiad, plan i aplikacje widzisz tylko Ty. Do doradcy trafia Twój profil i treść rozmowy.</p>
+        <div class="row" style="margin-top:8px">
+          <button class="btn ghost" id="exportBtn">Pobierz kopię (JSON)</button>
+          <label class="btn ghost">Wczytaj kopię<input type="file" id="importFile" accept="application/json" hidden></label>
+          <button class="btn ghost" id="resetBtn">Wyczyść wszystko</button>
+        </div>
+        <p class="small" id="dataMsg"></p>
+      </div>
+</section>
+
+<section id="s-wywiad" hidden>
+  <div class="progress"><i id="bar"></i></div>
+  <div id="step"></div>
+  <div class="row between" style="margin-top:8px">
+    <button class="btn ghost" id="prev">← Wstecz</button>
+    <span class="mute small" id="stepN"></span>
+    <button class="btn red" id="next">Dalej →</button>
+  </div>
+</section>
+
+<section id="s-doradca" hidden>
+  <div class="row between"><h2 style="margin:0">Konsultacja zawodowa</h2><button class="btn ghost" id="newChat">Nowa konsultacja</button></div>
+  <div class="chat" id="chat"></div>
+  <div class="chips" id="sugg"></div>
+  <form class="compose" id="compose">
+    <textarea id="ask" rows="2" placeholder="Zapytaj doradcę…"></textarea>
+    <button class="btn red" type="submit">Wyślij</button>
+  </form>
+</section>
+
+<section id="s-plan" hidden>
+  <div class="row between"><h2 style="margin:0">Plan kariery</h2>
+    <div class="row"><span class="mute small" id="planProg"></span><button class="btn red" id="planBtn">Przygotuj plan</button><button class="btn ghost" id="planDl" hidden>Pobierz plan</button></div>
+  </div>
+  <p class="small mute">Plan uwzględnia wywiad i ustalenia z konsultacji. Zadania możesz odhaczać.</p>
+  <div class="md" id="plan"></div>
+</section>
+
+<section id="s-oferty" hidden>
+  <h2>Oferty pracy zdalnej</h2>
+  <div id="board"></div>
+  <div class="panel">
+    <h3 style="margin-top:0">Szukaj w serwisach z ofertami</h3>
+    <p class="small mute">Gotowe wyszukiwania pracy zdalnej dla Twoich docelowych stanowisk. Otwierają się w przeglądarce.</p>
+    <div id="links"></div>
+  </div>
+  <div class="panel">
+    <h3 style="margin-top:0">Sprawdź konkretną ofertę</h3>
+    <p class="small mute">Znalazłaś ciekawe ogłoszenie? Wklej jego treść (i link), a doradca oceni dopasowanie, podpowie, jak aplikować, i napisze szkic listu motywacyjnego.</p>
+    <label class="field"><span>Link do oferty (opcjonalnie)</span><input id="jobUrl" type="url" placeholder="https://…"></label>
+    <label class="field"><span>Treść ogłoszenia</span><textarea id="jobText" rows="7" placeholder="Wklej tutaj tytuł, firmę, wymagania i opis stanowiska"></textarea></label>
+    <div class="row"><button class="btn red" id="fitBtn">Oceń dopasowanie</button><button class="btn ghost" id="fitSave" hidden>Zapisz w aplikacjach</button></div>
+    <div class="md" id="fit" style="margin-top:12px"></div>
+  </div>
+</section>
+
+<section id="s-aplikacje" hidden>
+  <h2>Moje aplikacje</h2>
+  <p class="small mute">Oferty, które zapisałaś, z ich statusem i notatkami.</p>
+  <div id="savedList"></div>
+</section>
+</main>
+
+<script>
+{
+const $=(s,e=document)=>e.querySelector(s), $$=(s,e=document)=>[...e.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LS='planer-kariery-art.v1';
+const blank=()=>({profile:{},chat:[],plan:'',checks:{},saved:{},step:0});
+let S=blank(), dbRef=null, sample=null, downloads=null, jobs=[], boardInfo=null;
+try{const r=localStorage.getItem(LS);if(r)S={...blank(),...JSON.parse(r)}}catch{}
+
+/* ---------- zapis: konto Claude (db) lub przeglądarka ---------- */
+let saveTimer=null, writing=false, dirty=false;
+function save(){try{localStorage.setItem(LS,JSON.stringify(S))}catch{}
+  if(!dbRef)return; dirty=true; clearTimeout(saveTimer); saveTimer=setTimeout(flush,1200)}
+async function flush(){if(writing||!dirty||!dbRef)return; writing=true; dirty=false;
+  const body=JSON.parse(JSON.stringify({...S,chat:S.chat.slice(-40),updatedAt:new Date().toISOString()}));
+  try{await dbRef.set(body); $('#sync').textContent='Zapisano na koncie Claude'}
+  catch(e){$('#sync').textContent=e.code==='quota_exceeded'?'Brak miejsca na koncie: usuń stare aplikacje':'Zapis tylko w tej przeglądarce'}
+  writing=false; if(dirty)flush()}
+
+/* ---------- markdown ---------- */
+function inl(s){return esc(s).replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>').replace(/(^|[^*])\*([^*\s][^*]*)\*/g,'$1<i>$2</i>').replace(/\[([^\]]+)\]\((https:\/\/[^\s)]+)\)/g,'<a href="$2" target="_blank" rel="noopener">$1</a>')}
+function md(t,tasks){let h='',L=null,k=0;const c=()=>{if(L){h+=`</${L}>`;L=null}};
+  for(const line of String(t||'').split('\n')){let m;
+    if(m=line.match(/^(#{1,4})\s+(.*)/)){c();const n=Math.min(4,m[1].length);h+=`<h${n}>${inl(m[2])}</h${n}>`}
+    else if(m=line.match(/^\s*[-*]\s+\[( |x|X)\]\s+(.*)/)){if(L!=='ul'){c();h+='<ul>';L='ul'}const i=k++,d=tasks?!!S.checks[i]:m[1]!==' ';h+=`<li class="task ${d?'done':''}"><label><input type="checkbox" data-k="${i}" ${d?'checked':''} ${tasks?'':'disabled'}><span>${inl(m[2])}</span></label></li>`}
+    else if(m=line.match(/^\s*[-*•]\s+(.*)/)){if(L!=='ul'){c();h+='<ul>';L='ul'}h+=`<li>${inl(m[1])}</li>`}
+    else if(m=line.match(/^\s*\d+[.)]\s+(.*)/)){if(L!=='ol'){c();h+='<ol>';L='ol'}h+=`<li>${inl(m[1])}</li>`}
+    else if(m=line.match(/^>\s?(.*)/)){c();h+=`<blockquote>${inl(m[1])}</blockquote>`}
+    else if(!line.trim()||/^\s*(---|\*\*\*)\s*$/.test(line))c();
+    else{c();h+=`<p>${inl(line)}</p>`}}
+  c();return h}
+
+/* ---------- zakładki ---------- */
+function show(t){$$('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));$$('main>section').forEach(s=>s.hidden=s.id!=='s-'+t);
+  ({start:renderStart,wywiad:renderStep,doradca:openChat,plan:renderPlan,oferty:renderOffers,aplikacje:renderSaved})[t]();scrollTo({top:0})}
+$('#tabs').onclick=e=>{const b=e.target.closest('button');if(b)show(b.dataset.t)};
+document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g)show(g.dataset.go)});
+
+/* ---------- wywiad ---------- */
+const RQ=[['R','Lubię naprawiać, konfigurować lub budować rzeczy (sprzęt, systemy, urządzenia).'],['I','Lubię analizować dane i szukać przyczyn problemów.'],['A','Potrzebuję w pracy przestrzeni na kreatywność i własne pomysły.'],['S','Daje mi satysfakcję pomaganie innym i tłumaczenie im różnych rzeczy.'],['E','Lubię przekonywać innych, negocjować i podejmować decyzje.'],['C','Lubię porządek, jasne procedury i dokładność.'],['R','Wolę zadania z widocznym, praktycznym efektem niż dyskusje i teorię.'],['I','Chętnie zgłębiam złożone zagadnienia, nawet bez natychmiastowego zastosowania.'],['A','Lubię projektować, pisać, tworzyć grafikę, wideo lub inne treści.'],['S','Dobrze czuję się w pracy z klientami, uczniami lub zespołem.'],['E','Chętnie biorę odpowiedzialność za projekt, ludzi lub wynik finansowy.'],['C','Dobrze pracuje mi się z liczbami, tabelami i dokumentacją.']];
+const RIA={R:['Praktyczny','konkretne efekty, technika, narzędzia'],I:['Badawczy','analiza, dane, rozwiązywanie problemów'],A:['Twórczy','projektowanie, pisanie, kreatywność'],S:['Społeczny','pomaganie, uczenie, praca z ludźmi'],E:['Przedsiębiorczy','przewodzenie, sprzedaż, decyzje'],C:['Organizacyjny','porządek, liczby, procedury']};
+const VALUES=['Wysokie zarobki','Elastyczne godziny','Stabilność zatrudnienia','Rozwój i nauka','Sensowna misja firmy','Autonomia','Równowaga praca-życie','Awans i prestiż','Praca zespołowa','Kreatywność','Praca z dowolnego miejsca'];
+const EMP=[['full_time','Pełny etat'],['part_time','Część etatu'],['contract','Kontrakt / B2B'],['freelance','Freelance'],['internship','Staż']];
+const LV=['A1','A2','B1','B2','C1','C2','ojczysty'];
+const STEPS=[
+ {t:'O Tobie',i:'Kraj zamieszkania jest ważny, bo wiele ofert zdalnych jest otwartych tylko dla wybranych regionów.',f:[{k:'name',ty:'text',l:'Imię',h:'Opcjonalnie, aby doradca mógł się do Ciebie zwracać.'},{k:'country',ty:'text',l:'Kraj zamieszkania',ph:'np. Polska'},{k:'timezone',ty:'text',l:'Strefa czasowa',ph:'np. CET (UTC+1)'},{k:'languages',ty:'lang',l:'Języki obce i poziom',h:'W firmach międzynarodowych kluczowy jest zwykle angielski.'}]},
+ {t:'Doświadczenie',i:'Opowiedz o swojej dotychczasowej drodze zawodowej.',f:[{k:'currentRole',ty:'text',l:'Obecne lub ostatnie stanowisko',ph:'np. Specjalistka ds. marketingu'},{k:'yearsExperience',ty:'num',l:'Lata doświadczenia zawodowego'},{k:'industries',ty:'tags',l:'Branże, w których pracowałaś',ph:'np. e-commerce, finanse'},{k:'achievements',ty:'area',l:'Największe osiągnięcia',h:'Najlepiej z liczbami, np. „zwiększyłam sprzedaż o 20%”.'},{k:'education',ty:'text',l:'Wykształcenie'},{k:'certificates',ty:'text',l:'Certyfikaty i kursy'}]},
+ {t:'Umiejętności',i:'Wpisz umiejętność i naciśnij Enter lub przecinek. Im dokładniej, tym trafniejsze dopasowanie ofert.',f:[{k:'hardSkills',ty:'tags',l:'Umiejętności twarde i technologie',ph:'np. SQL, SEO, księgowość, Python'},{k:'tools',ty:'tags',l:'Narzędzia i programy',ph:'np. Excel, Figma, Jira, Canva'},{k:'softSkills',ty:'tags',l:'Kompetencje miękkie',ph:'np. komunikacja, negocjacje'}]},
+ {t:'Zainteresowania',i:'Krótki test zainteresowań zawodowych (model RIASEC Hollanda). Oceń, na ile zgadzasz się z każdym zdaniem.',f:[{k:'riasecAnswers',ty:'likert'}]},
+ {t:'Wartości i warunki',i:'Co jest dla Ciebie naprawdę ważne w pracy?',f:[{k:'values',ty:'multi',o:VALUES.map(v=>[v,v]),l:'Najważniejsze wartości (do 4)',max:4},{k:'employmentTypes',ty:'multi',o:EMP,l:'Akceptowane formy zatrudnienia'},{k:'salaryMin',ty:'num',l:'Minimalne roczne wynagrodzenie brutto',h:'Możesz zostawić puste.',pair:'salaryCurrency'},{k:'openToChange',ty:'sel',l:'Czy rozważasz przebranżowienie?',o:[['','wybierz…'],['tak','Tak, chętnie'],['może','Może, jeśli ma to sens'],['nie','Nie, chcę rozwijać się w obecnej dziedzinie']]}]},
+ {t:'Cele',i:'Nie musisz mieć pewności, doradca pomoże to doprecyzować.',f:[{k:'targetRoles',ty:'tags',l:'Docelowe stanowiska (po angielsku łatwiej znaleźć oferty)',ph:'np. Data Analyst, Customer Success Manager'},{k:'goal1y',ty:'area',l:'Gdzie chcesz być za rok?'},{k:'goal5y',ty:'area',l:'Gdzie chcesz być za 3-5 lat?'},{k:'learningHours',ty:'num',l:'Ile godzin tygodniowo możesz poświęcić na rozwój?'},{k:'concerns',ty:'area',l:'Obawy, ograniczenia, pytania do doradcy',h:'np. opieka nad dziećmi, stres przed rozmową po angielsku'}]}];
+
+function riasec(a={}){const s={},n={};RQ.forEach(([k],i)=>{const v=+a[i];if(v){s[k]=(s[k]||0)+v;n[k]=(n[k]||0)+1}});const o={};for(const k in s)o[k]=s[k]/n[k];return o}
+function tagBox(k,ph){const w=document.createElement('div');w.className='tags';const inp=document.createElement('input');inp.placeholder=ph||'wpisz i naciśnij Enter';inp.id='tag-'+k;
+  const draw=()=>{$$('.chip',w).forEach(c=>c.remove());(S.profile[k]||[]).forEach((t,i)=>{const c=document.createElement('span');c.className='chip';c.textContent=t+' ';const x=document.createElement('button');x.type='button';x.textContent='✕';x.setAttribute('aria-label','usuń '+t);x.onclick=()=>{S.profile[k].splice(i,1);save();draw()};c.append(x);w.insertBefore(c,inp)})};
+  const add=()=>{const v=inp.value.split(/[,;]/).map(s=>s.trim()).filter(Boolean);if(!v.length)return;const cur=S.profile[k]||[];v.forEach(x=>{if(!cur.some(y=>y.toLowerCase()===x.toLowerCase()))cur.push(x)});S.profile[k]=cur;inp.value='';save();draw()};
+  inp.onkeydown=e=>{if(e.key==='Enter'||e.key===','){e.preventDefault();add()}if(e.key==='Backspace'&&!inp.value&&(S.profile[k]||[]).length){S.profile[k].pop();save();draw()}};
+  inp.onblur=add;w.append(inp);w.onclick=()=>inp.focus();draw();return w}
+function field(f){const p=S.profile,box=document.createElement('label');box.className='field';
+  box.innerHTML=f.l?`<span>${esc(f.l)}</span>${f.h?`<small>${esc(f.h)}</small>`:''}`:'';const set=v=>{p[f.k]=v;save()};
+  if(f.ty==='text'||f.ty==='num'){const i=document.createElement('input');i.id='f-'+f.k;i.type=f.ty==='num'?'number':'text';if(f.ty==='num'){i.min=0;i.inputMode='numeric'}i.value=p[f.k]??'';i.placeholder=f.ph||'';i.oninput=()=>set(f.ty==='num'?(i.value===''?'':+i.value):i.value);
+    if(f.pair){const g=document.createElement('div');g.className='grid2';const s=document.createElement('select');s.id='f-'+f.pair;s.innerHTML=['PLN','EUR','USD','GBP'].map(c=>`<option>${c}</option>`).join('');s.value=p[f.pair]||'PLN';if(!p[f.pair])p[f.pair]='PLN';s.onchange=()=>{p[f.pair]=s.value;save()};g.append(i,s);box.append(g)}else box.append(i)}
+  else if(f.ty==='area'){const t=document.createElement('textarea');t.id='f-'+f.k;t.rows=3;t.value=p[f.k]||'';t.oninput=()=>set(t.value);box.append(t)}
+  else if(f.ty==='sel'){const s=document.createElement('select');s.id='f-'+f.k;s.innerHTML=f.o.map(([v,l])=>`<option value="${esc(v)}">${esc(l)}</option>`).join('');s.value=p[f.k]??'';s.onchange=()=>set(s.value);box.append(s)}
+  else if(f.ty==='tags')box.append(tagBox(f.k,f.ph));
+  else if(f.ty==='multi'){const d=document.createElement('div');d.className='opts';const cur=new Set(p[f.k]||[]);d.innerHTML=f.o.map(([v,l])=>`<label><input type="checkbox" value="${esc(v)}" ${cur.has(v)?'checked':''}>${esc(l)}</label>`).join('');
+    d.onchange=e=>{const c=$$('input:checked',d).map(x=>x.value);if(f.max&&c.length>f.max){e.target.checked=false;return}set(c)};box.append(d)}
+  else if(f.ty==='lang'){const d=document.createElement('div');if(!p.languages){p.languages=[{lang:'angielski',level:'B2'}];save()}
+    const draw=()=>{d.innerHTML=p.languages.map((l,i)=>`<div class="langrow"><input data-i="${i}" data-x="lang" value="${esc(l.lang)}" placeholder="język"><select data-i="${i}" data-x="level">${LV.map(x=>`<option ${x===l.level?'selected':''}>${x}</option>`).join('')}</select><button type="button" class="btn ghost" data-del="${i}" aria-label="usuń">✕</button></div>`).join('')+'<button type="button" class="btn ghost" data-add>+ dodaj język</button>'};
+    draw();d.oninput=d.onchange=e=>{const{i,x}=e.target.dataset;if(i!==undefined&&x){p.languages[i][x]=e.target.value;save()}};
+    d.onclick=e=>{if(e.target.dataset.del!==undefined){e.preventDefault();p.languages.splice(+e.target.dataset.del,1);save();draw()}if(e.target.hasAttribute('data-add')){e.preventDefault();p.languages.push({lang:'',level:'B1'});save();draw()}};box.append(d)}
+  else if(f.ty==='likert'){const a=p.riasecAnswers||(p.riasecAnswers={}),d=document.createElement('div');const W=['zdecydowanie nie','raczej nie','trudno powiedzieć','raczej tak','zdecydowanie tak'];
+    d.innerHTML=RQ.map(([,q],i)=>`<div class="lk"><p>${i+1}. ${esc(q)}</p><div class="scale">${[1,2,3,4,5].map(v=>`<label><input type="radio" name="rq${i}" value="${v}" ${+a[i]===v?'checked':''}>${W[v-1]}</label>`).join('')}</div></div>`).join('');
+    d.onchange=e=>{a[+e.target.name.slice(2)]=+e.target.value;p.riasec=riasec(a);save()};return d}
+  return box}
+function renderStep(){const i=Math.max(0,Math.min(STEPS.length-1,S.step||0)),s=STEPS[i],el=$('#step');
+  el.innerHTML=`<h2>${i+1}. ${esc(s.t)}</h2><p class="mute">${esc(s.i)}</p>`;s.f.forEach(f=>el.append(field(f)));
+  $('#bar').style.width=(i+1)/STEPS.length*100+'%';$('#stepN').textContent=`Krok ${i+1} z ${STEPS.length}`;$('#prev').disabled=!i;$('#next').textContent=i===STEPS.length-1?'Zakończ: do doradcy →':'Dalej →'}
+$('#prev').onclick=()=>{S.step=Math.max(0,S.step-1);save();renderStep();scrollTo({top:0})};
+$('#next').onclick=()=>{if(S.step>=STEPS.length-1){S.profile.completedAt=new Date().toISOString();save();show('doradca');return}S.step++;save();renderStep();scrollTo({top:0})};
+
+/* ---------- start ---------- */
+function hasProfile(){const p=S.profile;return !!(p.completedAt||p.currentRole||(p.hardSkills||[]).length)}
+function renderStart(){const p=S.profile;$('#hello').textContent=p.name?`${p.name}, Twoja droga do pracy zdalnej`:'Twoja droga do pracy zdalnej';
+  const done=[!!p.completedAt,S.chat.some(m=>m.role==='assistant'&&!m.err),!!S.plan,Object.keys(S.saved).length>0];const nxt=done.indexOf(false);
+  const st=[['Wywiad','6 krótkich kroków o Tobie','wywiad'],['Konsultacja','diagnoza i rozmowa z doradcą','doradca'],['Plan kariery','zadania na 3, 6 i 12 miesięcy','plan'],['Oferty','szukanie i ocena ogłoszeń','oferty']];
+  $('#stations').innerHTML=st.map(([t,d,g],i)=>`<li><span class="n">${i+1}</span><div><b>${t}</b><div class="small mute">${d}</div></div><button class="btn ${i===nxt?'red':'ghost'}" data-go="${g}">${done[i]?'Otwórz':i===nxt?'Zacznij':'Przejdź'}</button></li>`).join('');
+  drawHex()}
+function hexSvg(){const fig=$('#hexFig'),r=S.profile.riasec||{},keys=['R','I','A','S','E','C'],has=Object.keys(r).length>0;
+    const W=fig.clientWidth,H=fig.clientHeight;if(!W)return;const cx=W/2,cy=H/2,R=Math.min(W,H)/2-Math.max(40,W*.2);
+    const pt=(i,f)=>{const a=-Math.PI/2+i*Math.PI/3;return[cx+Math.cos(a)*R*f,cy+Math.sin(a)*R*f]};
+    let s='';for(const f of [.2,.4,.6,.8,1])s+=`<polygon points="${keys.map((_,i)=>pt(i,f).join(',')).join(' ')}" fill="none" stroke="var(--line)" stroke-width="${f===1?2:1}"/>`;
+    keys.forEach((_,i)=>{const[x,y]=pt(i,1);s+=`<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="var(--line)"/>`});
+    if(has){const pts=keys.map((k,i)=>pt(i,Math.max(.04,((r[k]||1)-1)/4)));s+=`<polygon points="${pts.map(p=>p.join(',')).join(' ')}" fill="var(--red)" fill-opacity=".18" stroke="var(--red)" stroke-width="3" stroke-linejoin="round"/>`;pts.forEach(([x,y])=>s+=`<circle cx="${x}" cy="${y}" r="5" fill="var(--red)"/>`)}
+    keys.forEach((k,i)=>{const[x,y]=pt(i,i%3?1.08:1.15);s+=`<text x="${x}" y="${y}" text-anchor="${i%3===0?'middle':i<3?'start':'end'}" dominant-baseline="middle" font-size="14" font-weight="700" fill="var(--ink)">${RIA[k][0]}</text>`});
+    if(!has)s+=`<text x="${cx}" y="${cy}" text-anchor="middle" font-size="15" fill="var(--mute)">Twój profil zainteresowań</text><text x="${cx}" y="${cy+22}" text-anchor="middle" font-size="15" fill="var(--mute)">pojawi się po wywiadzie</text>`;
+    fig.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Profil zainteresowań RIASEC">${s}</svg>`}
+const hexRO=new ResizeObserver(()=>hexSvg());
+function drawHex(){const fig=$('#hexFig'),r=S.profile.riasec||{},keys=['R','I','A','S','E','C'],has=Object.keys(r).length>0;
+  hexSvg();if(!fig.dataset.obs){fig.dataset.obs=1;hexRO.observe(fig)}
+  const top=keys.filter(k=>r[k]).sort((a,b)=>r[b]-r[a]).slice(0,3);
+  $('#hexLegend').innerHTML=has?top.map(k=>`<div><b>${RIA[k][0]}</b> ${r[k].toFixed(1)}/5<div class="mute">${RIA[k][1]}</div></div>`).join(''):''}
+
+/* ---------- doradca (Claude) ---------- */
+function profileText(){const p=S.profile,r=p.riasec||{};const top=Object.keys(r).sort((a,b)=>r[b]-r[a]).slice(0,3).map(k=>RIA[k][0]);
+  return[`Imię: ${p.name||'nie podano'}`,`Kraj: ${p.country||'nie podano'}; strefa czasowa: ${p.timezone||'nie podano'}`,`Języki: ${(p.languages||[]).map(l=>`${l.lang} (${l.level})`).join(', ')||'nie podano'}`,`Stanowisko: ${p.currentRole||'brak'}; lata doświadczenia: ${p.yearsExperience??'nie podano'}`,`Branże: ${(p.industries||[]).join(', ')||'nie podano'}`,`Osiągnięcia: ${p.achievements||'nie podano'}`,`Umiejętności twarde: ${(p.hardSkills||[]).join(', ')||'brak'}`,`Narzędzia: ${(p.tools||[]).join(', ')||'brak'}`,`Kompetencje miękkie: ${(p.softSkills||[]).join(', ')||'brak'}`,`Wykształcenie: ${p.education||'nie podano'}; certyfikaty: ${p.certificates||'brak'}`,`RIASEC (1-5): ${Object.entries(r).map(([k,v])=>`${RIA[k][0]}=${v.toFixed(1)}`).join(', ')||'brak'}${top.length?`; dominujące: ${top.join(', ')}`:''}`,`Wartości: ${(p.values||[]).join(', ')||'nie podano'}`,`Formy zatrudnienia: ${(p.employmentTypes||[]).join(', ')||'dowolne'}`,`Minimalne wynagrodzenie roczne brutto: ${p.salaryMin?p.salaryMin+' '+(p.salaryCurrency||''):'nie podano'}`,`Przebranżowienie: ${p.openToChange||'nie podano'}`,`Docelowe stanowiska: ${(p.targetRoles||[]).join(', ')||'nie określono'}`,`Cel za rok: ${p.goal1y||'nie podano'}`,`Cel za 3-5 lat: ${p.goal5y||'nie podano'}`,`Czas na rozwój: ${p.learningHours||'nie podano'} h/tydz.`,`Obawy: ${p.concerns||'brak'}`].join('\n')}
+const RULES=()=>`Jesteś doświadczonym doradcą zawodowym i coachem kariery, specjalizującym się w pracy zdalnej dla międzynarodowych firm. Rozmawiasz po polsku z osobą, której profil z wywiadu jest poniżej.
+
+Zasady: opieraj się na profilu; nie wymyślaj statystyk, stawek, nazw firm ani kursów, a gdy czegoś nie wiesz, powiedz to wprost i podpowiedz, jak to sprawdzić. Bądź szczery i konkretny: mocne strony, ale też realne ryzyka i luki. Proponuj wykonalne kroki z orientacyjnym czasem, dopasowane do godzin, które ta osoba może poświęcić. Gdy brakuje informacji, zadaj maks. 2-3 pytania. W sprawach umów (B2B, EOR) i podatków dawaj ogólną orientację i zalecaj konsultację z księgowym. Pisz zwięźle w Markdown (nagłówki ##, listy). Nie używaj długiego myślnika; zamiast niego przecinek, dwukropek lub łącznik.
+
+Profil:
+${profileText()}`;
+const FIRST='Proszę o wstępną konsultację: diagnoza moich mocnych stron i dopasowania do pracy zdalnej, 2-3 najbardziej obiecujące kierunki kariery z uzasadnieniem, główne ryzyka i luki, a na końcu 2-3 pytania pogłębiające.';
+const SUGG=['Które ścieżki zdalne najbardziej do mnie pasują?','Czego mi brakuje, żeby dostać pracę w firmie zagranicznej?','Jak przygotować CV pod oferty zdalne?','Jak przygotować się do rozmowy po angielsku?','Umowa B2B czy etat przez EOR: na co uważać?','Jak negocjować wynagrodzenie?'];
+const errMsg=e=>({not_granted:'Doradca potrzebuje Twojej zgody na korzystanie z Claude. Odśwież stronę i zezwól, gdy pojawi się pytanie.',rate_limited:'Osiągnięto limit zapytań do Claude. Spróbuj ponownie za jakiś czas.',refused:'Claude nie odpowie na to pytanie. Spróbuj je przeformułować.',sampling_disabled:'Claude nie jest dostępny dla tego konta.',session_expired:'Zaloguj się ponownie do Claude.'})[e?.code]||'Nie udało się połączyć z doradcą. Spróbuj ponownie.';
+let busy=false;
+function renderChat(live){const el=$('#chat');const vis=S.chat.filter(m=>!m.hidden);
+  el.innerHTML=vis.map(m=>m.role==='user'?`<div class="msg user">${esc(m.content)}</div>`:`<div class="msg ai md ${m.err?'err':''}">${md(m.content)}</div>`).join('')+(live!==undefined?`<div class="msg ai md typing">${live?md(live):'<p>Doradca analizuje Twój profil…</p>'}</div>`:'');
+  $('#sugg').innerHTML=sample&&!busy&&vis.length?SUGG.map(s=>`<button class="chip" type="button" style="cursor:pointer;border:1.5px solid var(--line)">${esc(s)}</button>`).join(''):'';
+  $('#compose').hidden=!sample}
+async function ask(text,hidden){if(busy||!sample)return;busy=true;S.chat.push({role:'user',content:text,hidden:!!hidden});save();renderChat('');
+  const turns=S.chat.filter(m=>!m.err).slice(-30).map(({role,content})=>({role,content}));
+  try{const r=await sample([{role:'user',content:RULES()},...turns],{cache:false,onText:({text})=>renderChat(text)});S.chat.push({role:'assistant',content:r.text+(r.truncated?'\n\n_(Odpowiedź ucięta, poproś o ciąg dalszy.)_':'')})}
+  catch(e){if(e.text)S.chat.push({role:'assistant',content:e.text});S.chat.push({role:'assistant',content:errMsg(e),err:true})}
+  busy=false;save();renderChat();const last=$('#chat').lastElementChild;last?.scrollIntoView({block:'start'})}
+function openChat(){if(!hasProfile()){$('#chat').innerHTML='<div class="msg ai">Najpierw wypełnij wywiad, żebym mógł przygotować konsultację. <button class="btn red" data-go="wywiad">Przejdź do wywiadu</button></div>';$('#compose').hidden=true;$('#sugg').innerHTML='';return}
+  if(!sample){$('#chat').innerHTML='<div class="msg ai">Doradca działa tylko po otwarciu tej strony w Claude (aplikacja lub claude.ai), po zalogowaniu.</div>';$('#compose').hidden=true;return}
+  if(!S.chat.length)ask(FIRST,true);else renderChat()}
+$('#compose').onsubmit=e=>{e.preventDefault();const t=$('#ask').value.trim();if(!t)return;$('#ask').value='';ask(t)};
+$('#ask').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&matchMedia('(pointer:fine)').matches){e.preventDefault();$('#compose').requestSubmit()}};
+$('#sugg').onclick=e=>{if(e.target.matches('button'))ask(e.target.textContent)};
+function twice(btn,label,fn){if(btn.dataset.arm){delete btn.dataset.arm;btn.textContent=label;fn();return}btn.dataset.arm=1;btn.textContent='Na pewno? Kliknij ponownie';setTimeout(()=>{if(btn.dataset.arm){delete btn.dataset.arm;btn.textContent=label}},4000)}
+$('#newChat').onclick=e=>twice(e.currentTarget,'Nowa konsultacja',()=>{S.chat=[];save();openChat()});
+
+/* ---------- plan ---------- */
+const PLAN_PROMPT=`Przygotuj spersonalizowany plan rozwoju kariery dla tej osoby, nastawiony na zdobycie i rozwój pracy zdalnej w międzynarodowej firmie. Format (Markdown):
+# Plan rozwoju: <docelowa rola>
+2-4 zdania: rekomendowana ścieżka i dlaczego, ewentualnie ścieżka alternatywna.
+## Etap 1: 0-3 miesiące
+## Etap 2: 3-6 miesięcy
+## Etap 3: 6-12 miesięcy
+## Etap 4: 1-3 lata
+W każdym etapie 4-7 konkretnych zadań w formie "- [ ] zadanie" z mierzalnym efektem, dopasowanych do dostępnego czasu.
+## Jak mierzyć postępy
+## Ryzyka i plan B
+Nie podawaj nazw konkretnych kursów ani firm, jeśli nie masz pewności, że istnieją; opisuj rodzaj zasobu.`;
+function planProg(){const tot=(S.plan.match(/^\s*[-*]\s+\[( |x|X)\]/gm)||[]).length,d=Object.values(S.checks).filter(Boolean).length;$('#planProg').textContent=tot?`Zrobione: ${d} z ${tot}`:''}
+function renderPlan(live){const el=$('#plan');if(live!==undefined){el.innerHTML=md(live)||'<p class="typing">Doradca układa plan… to może potrwać minutę.</p>';return}
+  el.innerHTML=S.plan?md(S.plan,true):`<p class="mute">${hasProfile()?'Kliknij „Przygotuj plan”. Najlepszy plan powstanie po rozmowie z doradcą.':'Najpierw wypełnij wywiad.'}</p>`;
+  $('#planBtn').textContent=S.plan?'Nowy plan':'Przygotuj plan';$('#planBtn').disabled=!sample||!hasProfile();$('#planDl').hidden=!S.plan||!downloads;planProg()}
+$('#plan').onchange=e=>{const k=e.target.dataset.k;if(k===undefined)return;S.checks[k]=e.target.checked;e.target.closest('li').classList.toggle('done',e.target.checked);save();planProg()};
+async function makePlan(){const b=$('#planBtn');b.disabled=true;renderPlan('');
+  const notes=S.chat.filter(m=>!m.hidden&&!m.err).map(m=>(m.role==='user'?'Ja: ':'Doradca: ')+m.content).join('\n\n').slice(-8000);
+  try{const r=await sample(RULES()+'\n\n'+PLAN_PROMPT+(notes?'\n\nUstalenia z konsultacji:\n'+notes:''),{cache:false,onText:({text})=>renderPlan(text)});S.plan=r.text;S.checks={}}
+  catch(e){$('#plan').innerHTML=`<p class="notice">${esc(errMsg(e))}</p>`;b.disabled=false;return}
+  save();renderPlan()}
+$('#planBtn').onclick=e=>{if(S.plan)twice(e.currentTarget,'Nowy plan',makePlan);else makePlan()};
+$('#planDl').onclick=async()=>{try{await downloads.save({filename:'plan-kariery.md',data:S.plan})}catch{}};
+
+/* ---------- oferty ---------- */
+const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/ł/g,'l');
+const has=(t,w)=>w&&new RegExp(`(^|[^a-z0-9+#.])${w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')}($|[^a-z0-9+#])`).test(t);
+const ANY=['worldwide','anywhere','global','remote'];
+function regions(){const c=norm(S.profile.country);if(/polsk|poland/.test(c))return['poland','polska','europe','eu','emea','cet','cee'];return c?[c]:[]}
+function score(j){const p=S.profile,t=norm(j.title),full=t+' | '+(j.tags||[]).map(norm).join(' | ')+' | '+norm(j.excerpt),why=[],warn=[];
+  let rf=0;for(const r of [...(p.targetRoles||[]),p.currentRole].filter(Boolean)){const w=norm(r).split(/[^a-z0-9+#]+/).filter(x=>x.length>1);if(w.length)rf=Math.max(rf,w.filter(x=>has(t,x)).length/w.length)}
+  if(rf>=.5)why.push('Stanowisko pasuje do Twoich celów');
+  const sk=[...new Set([...(p.hardSkills||[]),...(p.tools||[])].map(norm))],m=sk.filter(s=>has(full,s));if(m.length)why.push('Twoje umiejętności: '+m.slice(0,6).join(', '));
+  const loc=norm(j.location),rg=regions();let ls=6;if(!loc||ANY.some(w=>has(loc,w))){ls=10;why.push('Dostępna z dowolnego kraju')}else if(rg.some(r=>has(loc,r))){ls=10;why.push('Dostępna dla Twojej lokalizacji')}else if(rg.length){ls=0;warn.push('Ograniczenie lokalizacji: '+j.location)}
+  const s=Math.round(Math.min(100,45*rf+40*Math.min(1,m.length/Math.max(1,Math.min(5,sk.length)))+ls+5)-(ls===0?20:0));
+  return{s:Math.max(0,s),why,warn,miss:(j.tags||[]).map(norm).filter(x=>x&&!sk.includes(x)).slice(0,5)}}
+function searchLinks(){const roles=(S.profile.targetRoles||[]).length?S.profile.targetRoles:[S.profile.currentRole].filter(Boolean);
+  if(!roles.length)return'<p class="mute">Dodaj docelowe stanowiska w wywiadzie (krok 6), a pojawią się tu gotowe wyszukiwania.</p>';
+  const E=encodeURIComponent;return roles.slice(0,4).map(r=>`<h3>${esc(r)}</h3><div class="links">
+    <a href="https://www.linkedin.com/jobs/search/?keywords=${E(r)}&f_WT=2" target="_blank" rel="noopener">LinkedIn<small>oferty z filtrem „zdalnie”</small></a>
+    <a href="https://weworkremotely.com/remote-jobs/search?term=${E(r)}" target="_blank" rel="noopener">We Work Remotely<small>tylko praca zdalna</small></a>
+    <a href="https://remoteok.com/remote-${E(norm(r).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''))}-jobs" target="_blank" rel="noopener">RemoteOK<small>tylko praca zdalna</small></a>
+    <a href="https://www.indeed.com/jobs?q=${E(r)}&l=Remote" target="_blank" rel="noopener">Indeed<small>lokalizacja „Remote”</small></a>
+    <a href="https://www.google.com/search?q=${E(r+' remote job')}&ibp=htl;jobs" target="_blank" rel="noopener">Google Jobs<small>zbiorczo z wielu serwisów</small></a>
+  </div>`).join('')}
+function renderOffers(){$('#links').innerHTML=searchLinks();const b=$('#board');
+  if(!jobs.length){b.innerHTML='';return}
+  const list=jobs.map(j=>({...j,m:score(j)})).filter(j=>j.m.s>=25&&!j.m.warn.length).sort((a,b)=>b.m.s-a.m.s).slice(0,40);
+  b.innerHTML=`<p class="small mute">Oferty zebrane przez Claude${boardInfo?.updatedAt?' '+esc(new Date(boardInfo.updatedAt).toLocaleDateString('pl-PL')):''}, ułożone według dopasowania do Twojego profilu.</p>`+(list.length?list.map(j=>`<article class="job"><div class="score ${j.m.s>=65?'hi':''}">${j.m.s}%</div><div><h3>${esc(j.title)}</h3><div class="meta"><span>${esc(j.company||'')}</span><span>${esc(j.location||'')}</span>${j.salaryMin?`<span>${esc(j.salaryMin)}${j.salaryMax?'-'+esc(j.salaryMax):''} ${esc(j.currency||'')}</span>`:''}<span>${esc(j.source||'')}</span></div><ul class="why">${j.m.why.map(w=>`<li>${esc(w)}</li>`).join('')}</ul>${j.m.miss.length?`<div class="chips">${j.m.miss.map(t=>`<span class="chip miss">${esc(t)}</span>`).join('')}</div>`:''}<div class="row" style="margin-top:8px">${/^https:\/\//.test(j.url)?`<a class="btn red" href="${esc(j.url)}" target="_blank" rel="noopener">Otwórz ofertę</a>`:''}<button class="btn ghost" data-save="${esc(j.id)}">${S.saved[j.id]?'Zapisana ✓':'Zapisz'}</button><button class="btn ghost" data-check="${esc(j.id)}">Oceń z doradcą</button></div></div></article>`).join(''):'<p class="mute">Brak ofert dopasowanych do Twojego profilu w tej paczce.</p>')}
+$('#board').onclick=e=>{const sv=e.target.closest('[data-save]'),ck=e.target.closest('[data-check]');
+  if(sv){const j=jobs.find(x=>x.id===sv.dataset.save);if(S.saved[j.id])delete S.saved[j.id];else S.saved[j.id]={title:j.title,company:j.company,url:j.url,status:'zapisana',note:'',at:new Date().toISOString()};save();savedN();sv.textContent=S.saved[j.id]?'Zapisana ✓':'Zapisz'}
+  if(ck){const j=jobs.find(x=>x.id===ck.dataset.check);$('#jobUrl').value=j.url||'';$('#jobText').value=`${j.title}\n${j.company||''}\n${j.location||''}\n${(j.tags||[]).join(', ')}\n\n${j.excerpt||''}`;$('#jobText').scrollIntoView({block:'center'})}};
+let lastFit=null;
+$('#fitBtn').onclick=async()=>{const txt=$('#jobText').value.trim();if(!txt){$('#fit').innerHTML='<p class="notice">Wklej najpierw treść ogłoszenia.</p>';return}
+  if(!sample){$('#fit').innerHTML='<p class="notice">Ocena działa po otwarciu strony w Claude.</p>';return}
+  const b=$('#fitBtn');b.disabled=true;$('#fit').innerHTML='<p class="typing">Doradca czyta ogłoszenie…</p>';
+  const q=`${RULES()}\n\nOceń dopasowanie tej osoby do poniższej oferty pracy. Odpowiedz zwięźle w sekcjach:\n## Pierwsza linia: tytuł stanowiska i firma (jeśli są w treści)\n## Ocena dopasowania (x/10)\n## Co przemawia za\n## Czego brakuje i czy da się to szybko nadrobić\n## Czy oferta jest dostępna dla mojego kraju (jeśli treść o tym mówi)\n## Jak aplikować (3-5 wskazówek)\n## Szkic listu motywacyjnego (po angielsku, ok. 150 słów)\n\nOgłoszenie:\n${txt.slice(0,15000)}`;
+  try{const r=await sample(q,{cache:false,onText:({text})=>{$('#fit').innerHTML=md(text)}});lastFit={text:txt,url:$('#jobUrl').value.trim()};$('#fitSave').hidden=false;$('#fitSave').textContent='Zapisz w aplikacjach'}
+  catch(e){$('#fit').innerHTML=(e.text?md(e.text):'')+`<p class="notice">${esc(errMsg(e))}</p>`}
+  b.disabled=false};
+$('#fitSave').onclick=()=>{if(!lastFit)return;const first=lastFit.text.split('\n').find(l=>l.trim())||'Oferta';const id='w-'+Date.now();S.saved[id]={title:first.slice(0,120),company:'',url:lastFit.url,status:'zapisana',note:'',at:new Date().toISOString()};save();savedN();$('#fitSave').textContent='Zapisano ✓'};
+
+/* ---------- aplikacje ---------- */
+const ST=['zapisana','aplikowano','rozmowa','zadanie rekrutacyjne','oferta','odrzucona','rezygnacja'];
+function savedN(){const n=Object.keys(S.saved).length;$('#savedN').textContent=n?`(${n})`:''}
+function renderSaved(){const it=Object.entries(S.saved).sort((a,b)=>String(b[1].at).localeCompare(String(a[1].at)));const el=$('#savedList');
+  if(!it.length){el.innerHTML='<p class="mute">Nic tu jeszcze nie ma. Zapisuj oferty w zakładce „Oferty”.</p>';return}
+  el.innerHTML=`<div class="chips">${ST.map(s=>[s,it.filter(([,v])=>v.status===s).length]).filter(([,n])=>n).map(([s,n])=>`<span class="chip">${esc(s)}: ${n}</span>`).join('')}</div>`+it.map(([id,v])=>`<div class="saved" data-id="${esc(id)}"><div><b>${/^https:\/\//.test(v.url||'')?`<a href="${esc(v.url)}" target="_blank" rel="noopener">${esc(v.title)}</a>`:esc(v.title)}</b><div class="meta"><span>${esc(v.company||'')}</span><span>zapisano ${new Date(v.at).toLocaleDateString('pl-PL')}</span></div></div><div class="row"><select data-x="status" aria-label="status">${ST.map(s=>`<option ${s===v.status?'selected':''}>${s}</option>`).join('')}</select><button class="btn ghost" data-del aria-label="usuń">✕</button></div><textarea data-x="note" rows="2" placeholder="Notatki: data wysłania, osoba kontaktowa, kolejne kroki">${esc(v.note)}</textarea></div>`).join('')}
+$('#savedList').oninput=e=>{const r=e.target.closest('.saved');if(!r||!e.target.dataset.x)return;S.saved[r.dataset.id][e.target.dataset.x]=e.target.value;save();if(e.target.dataset.x==='status')renderSaved()};
+$('#savedList').onclick=e=>{if(!e.target.hasAttribute('data-del'))return;const r=e.target.closest('.saved');twice(e.target,'✕',()=>{delete S.saved[r.dataset.id];save();savedN();renderSaved()})};
+
+/* ---------- kopia danych ---------- */
+$('#exportBtn').onclick=async()=>{if(!downloads){$('#dataMsg').textContent='Pobieranie plików nie jest dostępne w tym widoku.';return}try{await downloads.save({filename:'planer-kariery.json',data:JSON.stringify(S,null,2)});$('#dataMsg').textContent=''}catch{}};
+$('#importFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!d||typeof d!=='object'||!d.profile)throw 0;S={...blank(),...d};S.checks=d.checks||d.planChecks||{};save();savedN();renderStart();$('#dataMsg').textContent='Wczytano kopię.'}catch{$('#dataMsg').textContent='To nie jest prawidłowy plik kopii.'}};
+$('#resetBtn').onclick=e=>twice(e.currentTarget,'Wyczyść wszystko',()=>{S=blank();save();savedN();renderStart();$('#dataMsg').textContent='Wyczyszczono.'});
+
+/* ---------- start ---------- */
+savedN();renderStart();
+(async()=>{const use=n=>window.claude?.use?window.claude.use(n).catch(()=>null):Promise.resolve(null);
+  const [db,user,smp,dl]=await Promise.all([use('db'),use('user'),use('sample'),use('downloads')]);sample=smp;downloads=dl;
+  const id=user?await user.id().catch(()=>null):null;
+  if(db&&id){dbRef=db.doc(`data/users/${id}/state`);
+    try{const snap=await dbRef.get();if(snap.exists){const d=snap.data();S={...blank(),...JSON.parse(JSON.stringify(d))};try{localStorage.setItem(LS,JSON.stringify(S))}catch{}}else if(hasProfile()){dirty=true;flush()}
+      $('#sync').textContent='Zapisywane na koncie Claude'}catch{dbRef=null;$('#sync').textContent='Zapis tylko w tej przeglądarce'}
+    db.doc('board/jobs').onSnapshot(s=>{boardInfo=s.exists?s.data():null;jobs=Array.isArray(boardInfo?.jobs)?boardInfo.jobs:[];if(!$('#s-oferty').hidden)renderOffers()},()=>{})}
+  else $('#sync').textContent='Zapis tylko w tej przeglądarce';
+  savedN();const cur=$('#tabs .on').dataset.t;show(cur)})();
+}
+</script>
